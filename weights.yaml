@@ -1,0 +1,9 @@
+files:
+  - repo: arena-rosnav/cma
+    filename: r2r_vocab.json
+    dest: model/r2r_vocab.json
+    sha256: 1a289293317423f903f51ea11de72c44487cb27d9c9204eadce9489008574c26
+  - repo: arena-rosnav/cma
+    filename: cma_pm_da_aug.pt
+    dest: model/cma_pm_da_aug.pt
+    sha256: 57a49d7008f3449b754fd618621918660fd1f3f8231754cb1d5d6d3d71eb88b3
