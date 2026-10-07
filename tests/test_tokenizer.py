@@ -49,3 +49,8 @@ def test_unknown_words_map_to_unk_and_long_text_truncates(vocab: planner.Vocab):
     ids = vocab.tokenize("go " * 250)
     assert len(ids) == 200
     assert vocab.pad_index not in ids
+
+
+def test_unknown_lists_each_missing_word_once_in_order(vocab: planner.Vocab):
+    assert vocab.unknown("Walk to the zzqx, then the pharmacy and the zzqx.") == ["zzqx", "pharmacy"]
+    assert vocab.unknown("Walk through the hallway, then take the first door on your left.") == []

@@ -47,16 +47,23 @@ class Vocab:
             data = json.load(fh)
         return cls(data["itos"], int(data["pad_index"]), int(data["unk_index"]), int(data["max_length"]))
 
-    def tokenize(self, text: str) -> list[int]:
-        """Habitat's `VocabDict.tokenize_and_index`, padded or truncated to `max_length`."""
+    def words(self, text: str) -> list[str]:
+        """Habitat's `VocabDict.tokenize`: lowercased words and punctuation runs."""
         sentence = text.lower()
         for token in _KEEP:
             sentence = sentence.replace(token, " " + token)
         for token in _REMOVE:
             sentence = sentence.replace(token, "")
-        words = [w.strip() for w in _SENTENCE_SPLIT.split(sentence) if w.strip()]
-        ids = [self.stoi.get(w, self.unk_index) for w in words][: self.max_length]
+        return [w.strip() for w in _SENTENCE_SPLIT.split(sentence) if w.strip()]
+
+    def tokenize(self, text: str) -> list[int]:
+        """Habitat's `VocabDict.tokenize_and_index`, padded or truncated to `max_length`."""
+        ids = [self.stoi.get(w, self.unk_index) for w in self.words(text)][: self.max_length]
         return ids + [self.pad_index] * (self.max_length - len(ids))
+
+    def unknown(self, text: str) -> list[str]:
+        """Words of `text` the vocabulary lacks, each once, in order."""
+        return list(dict.fromkeys(w for w in self.words(text) if w not in self.stoi))
 
 
 def normalize_depth(depth: np.ndarray) -> np.ndarray:
@@ -104,7 +111,14 @@ class Cma:
         if initial_state is None:
             return
         self.signal = str(initial_state.get("signal", ""))
-        ids = self.vocab.tokenize(str(initial_state.get("instruction", "")))
+        instruction = str(initial_state.get("instruction", ""))
+        unknown = self.vocab.unknown(instruction)
+        if unknown:
+            self._warn_once(
+                f"unknown {unknown}",
+                f"cma: instruction words outside the R2R vocabulary read as <unk>: {', '.join(unknown)}",
+            )
+        ids = self.vocab.tokenize(instruction)
         if any(i != self.vocab.pad_index for i in ids):
             self.tokens = torch.tensor([ids], dtype=torch.long, device=self.device)
         else:
