@@ -2,7 +2,7 @@
 name = "arena_planners_cma"
 version = "0.0.0"
 description = "VLN-CE CMA planner adapter for arena_planners bridge."
-requires-python = ">=3.10"
+requires-python = "==3.12.*"
 dependencies = [
     "arena_planners",
     "torch>=2.14",
